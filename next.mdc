@@ -1,0 +1,64 @@
+---
+description: This rule explains Next.js conventions and best practices for fullstack development.
+globs: **/*.js,**/*.jsx,**/*.ts,**/*.tsx
+alwaysApply: false
+---
+
+# Next.js rules
+
+- Use the App Router structure with `page.tsx` files in route directories.
+- Client components must be explicitly marked with `'use client'` at the top of the file.
+- Use kebab-case for directory names (e.g., `components/auth-form`) and PascalCase for component files.
+- Prefer named exports over default exports, i.e. `export function Button() { /* ... */ }` instead of `export default function Button() { /* ... */ }`.
+- Minimize `'use client'` directives:
+  - Keep most components as React Server Components (RSC)
+  - Only use client components when you need interactivity and wrap in `Suspense` with fallback UI
+  - Create small client component wrappers around interactive elements
+- Avoid unnecessary `useState` and `useEffect` when possible:
+  - Use server components for data fetching
+  - Use React Server Actions for form handling
+  - Use URL search params for shareable state
+- Use `nuqs` for URL search param state management
+
+### Component size and structure
+
+- Keep component files small and focused:
+  - Target ≤ 200 lines per file; extract subcomponents and hooks when growing larger
+  - Keep client components even smaller (target ≤ 120 lines) to reduce hydration cost
+  - One primary React component per file; colocate only tiny helpers
+- Prefer React Server Components for data and layout; wrap interactive parts with small client wrappers.
+
+### Tailwind and UI composition
+
+- Prefer Tailwind utility classes for styling; avoid inline styles and heavy CSS-in-JS on the client.
+- Use `@layer components` with `@apply` sparingly for repeated patterns, otherwise keep styles inline with utilities.
+- Compose class names via a small `cn` helper (or equivalent) and avoid deeply dynamic class strings.
+
+### shadcn/ui usage
+
+- Generate and import only the shadcn/ui components you actually use; remove unused generated components.
+- Import components directly from `@/components/ui/...` rather than index barrels to aid tree-shaking.
+- Favor composition over heavy variants; keep variants minimal and colocated with the component.
+
+### Bundle size and performance
+
+- Budget per route: aim for < 40KB gzipped initial JS (hard cap 70KB). Refactor when exceeded.
+- Avoid large client dependencies in shared/layout chunks; dynamically import heavy, client-only modules:
+  - Use `next/dynamic` with `{ ssr: false }` only when absolutely necessary
+- Import icons and utilities by name (e.g., specific `lucide-react` icons) instead of whole libraries.
+- Use `next/image` and `next/font` for media and fonts; avoid self-hosted font CSS that blocks rendering.
+- Avoid `export *` barrels that pull entire modules into the bundle; import only what you need.
+- Keep `'use client'` scoped to leaf components; never on `layout.tsx` or broad wrappers.
+
+### Package management (pnpm)
+
+- Use pnpm for all package operations and scripts.
+  - Install deps: `pnpm install`
+  - Add runtime dep: `pnpm add <package>`
+  - Add dev dep: `pnpm add -D <package>`
+  - Remove: `pnpm remove <package>`
+  - Update: `pnpm up <package>` (or `pnpm up -L` to respect semver ranges)
+  - Run scripts: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`
+- Prefer `pnpm dlx` over `npx` for one-off CLIs.
+- Commit `pnpm-lock.yaml`; do not commit `node_modules/`.
+- CI/Prod: use `pnpm install --frozen-lockfile`; optionally `pnpm prune --prod` for minimal deploy size.
