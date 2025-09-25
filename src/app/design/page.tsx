@@ -8,6 +8,18 @@ export default function DesignPage() {
     <main className="px-6 md:px-10 lg:px-16 py-8">
       <div className="mb-4 text-sm"><Link href="/overview" className="text-neutral-600 hover:underline">← Back to Architecture Overview</Link></div>
       <AWSSystemDesign />
+      
+      <div className="mt-8 pt-8 border-t border-neutral-200">
+        <Link 
+          href="/overview"
+          className="inline-flex items-center gap-2 text-sm text-neutral-600 hover:text-neutral-900 hover:underline transition-colors"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to Overview
+        </Link>
+      </div>
     </main>
   );
 }

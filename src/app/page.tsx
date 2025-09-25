@@ -52,7 +52,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="relative min-h-screen w-full">
+    <div className="relative w-full">
       <video
         className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-40"
         playsInline
@@ -67,45 +67,58 @@ export default function Home() {
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-white/75 via-white/60 to-white/25" />
 
       <div className="relative z-10">
-      <span className="absolute right-6 md:right-10 lg:right-16 top-8 text-sm text-neutral-700">Architecture Preview</span>
+      <span className="absolute right-6 md:right-10 lg:right-16 top-4 text-sm text-neutral-700">Architecture Preview</span>
 
-      <main className="px-6 md:px-10 lg:px-16 pb-16">
-        <section className="pt-12 md:pt-16 lg:pt-20 space-y-3">
-          {/* Logo row above both columns */}
-          <div className="flex justify-end">
-            <Image
-              src="/eco-logo-trans.png"
-              alt="LegalDoc AI"
-              width={480}
-              height={144}
-              className="max-w-full w-[280px] md:w-[380px] lg:w-[480px] h-auto drop-shadow-xl"
-              priority
-            />
-          </div>
-
+      <main className="px-6 md:px-10 lg:px-16 pb-8 pt-2">
+        <section className="relative">
           {/* Two-column hero content */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-10 items-start">
-            <div className="order-2 lg:order-1">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8 items-start relative">
+            <div className="order-2 lg:order-1 space-y-4 lg:mt-8">
+              {/* Demo video above carousel */}
+              <div className="rounded-2xl overflow-hidden shadow-2xl bg-black">
+                <video
+                  className="w-full h-auto"
+                  playsInline
+                  autoPlay
+                  muted
+                  loop
+                  controls
+                  preload="auto"
+                >
+                  <source src="/video/intro.mp4" type="video/mp4" />
+                </video>
+              </div>
               <PdfCarousel items={items} />
             </div>
-            <div className="order-1 lg:order-2">
-              <div className="rounded-3xl bg-white/90 backdrop-blur-sm shadow-2xl border border-neutral-200 p-7 md:p-9">
+            <div className="order-1 lg:order-2 relative">
+              {/* Logo positioned behind CTA */}
+              <div className="absolute -bottom-10 -right-10 lg:bottom-0 lg:right-0 z-0">
+                <Image
+                  src="/eco-logo-trans.png"
+                  alt="LegalDoc AI"
+                  width={700}
+                  height={700}
+                  className="w-[300px] h-[300px] md:w-[400px] md:h-[400px] lg:w-[500px] lg:h-[500px] opacity-50 lg:opacity-60"
+                  priority
+                />
+              </div>
+              <div className="relative z-10 rounded-3xl bg-white/90 backdrop-blur-sm shadow-2xl border border-neutral-200 p-7 md:p-10 lg:p-12">
                 <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-[var(--foreground)] max-w-[22ch]">
                   AI that intelligently processes legal documents for actionable insights
                 </h1>
-                <p className="mt-4 text-neutral-700 text-base md:text-lg max-w-[60ch]">
+                <p className="mt-4 md:mt-6 text-neutral-700 text-base md:text-lg max-w-[60ch]">
                   A focused, retrieval‑augmented pipeline that ingests PDFs, extracts deadlines, obligations, 
                   and critical information, presenting actionable insights with citations and human‑in‑the‑loop review.
                 </p>
-                <div className="mt-5 flex flex-wrap items-center gap-3">
+                <div className="mt-6 md:mt-8 flex flex-wrap lg:flex-nowrap items-center gap-2 md:gap-3 lg:gap-2">
                   <Step n={1} />
-                  <Link href="/problem" className="px-8 py-4 rounded-full bg-fuchsia-600 text-white text-lg font-semibold shadow hover:bg-fuchsia-700 transition-colors">Problem</Link>
-                  <span className="text-neutral-400 text-xl">→</span>
+                  <Link href="/problem" className="px-5 py-3 lg:px-6 lg:py-3.5 rounded-full bg-fuchsia-600 text-white text-base font-semibold shadow hover:bg-fuchsia-700 transition-colors whitespace-nowrap">Problem</Link>
+                  <span className="text-neutral-400 text-xl hidden lg:block mx-1">→</span>
                   <Step n={2} />
-                  <Link href="/overview" className="px-8 py-4 rounded-full bg-indigo-600 text-white text-lg font-semibold shadow hover:bg-indigo-700 transition-colors">Architecture</Link>
-                  <span className="text-neutral-400 text-xl">→</span>
+                  <Link href="/overview" className="px-5 py-3 lg:px-6 lg:py-3.5 rounded-full bg-indigo-600 text-white text-base font-semibold shadow hover:bg-indigo-700 transition-colors whitespace-nowrap">Architecture</Link>
+                  <span className="text-neutral-400 text-xl hidden lg:block mx-1">→</span>
                   <Step n={3} />
-                  <Link href="/demo" className="px-8 py-4 rounded-full bg-purple-700 text-white text-lg font-semibold shadow hover:bg-purple-800 transition-colors">POC</Link>
+                  <Link href="/demo" className="px-5 py-3 lg:px-6 lg:py-3.5 rounded-full bg-purple-700 text-white text-base font-semibold shadow hover:bg-purple-800 transition-colors whitespace-nowrap">POC</Link>
                 </div>
               </div>
             </div>
@@ -131,7 +144,7 @@ export default function Home() {
 
 function Step({ n }: { n: number }) {
   return (
-    <span className="inline-flex items-center justify-center h-11 w-11 rounded-full bg-white border-2 border-purple-300 text-purple-700 text-lg font-semibold shadow-sm animate-pulse">
+    <span className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] h-11 w-11 rounded-full bg-white border-2 border-purple-300 text-purple-700 text-lg font-semibold shadow-sm animate-pulse flex-shrink-0">
       {n}
     </span>
   );

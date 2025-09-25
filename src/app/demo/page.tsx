@@ -1,25 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { CopilotChat } from "@copilotkit/react-ui";
+import DocChat from "@/app/components/DocChat";
 
 type DocKey = "scheduling" | "discovery";
 
-async function fetchJSON(url: string, opts?: RequestInit) {
+type Actionable = {
+  type: "deadline" | "obligation" | "task";
+  description: string;
+  date?: string;
+  citation?: { page: number; excerpt?: string };
+};
+
+type ActionableWithCitation = Actionable & {
+  citation?: { page: number; excerpt?: string; url?: string; doc?: string };
+};
+
+type CitationInfo = {
+  url: string;
+  page: number;
+  doc: string;
+};
+
+async function fetchJSON<T>(url: string, opts?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...opts, headers: { "Content-Type": "application/json" } });
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
 
 function DocPanel({ doc }: { doc: DocKey }) {
-  const [actionables, setActionables] = useState<any[] | null>(null);
+  const [actionables, setActionables] = useState<ActionableWithCitation[] | null>(null);
+  const [actionableCitations, setActionableCitations] = useState<CitationInfo[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [llmContent, setLlmContent] = useState<string | null>(null);
 
   const onFindActionables = async () => {
     setLoading(true);
     try {
-      const data = await fetchJSON(`/api/prompt-rag/${doc}/actionables`);
+      const data = await fetchJSON<{ actionables: ActionableWithCitation[]; actionablesWithCitations?: Array<ActionableWithCitation & { citation?: CitationInfo }> ; llmContent?: string }>(`/api/prompt-rag/${doc}/actionables?debug=1&mock=1`);
       setActionables(data.actionables || []);
+      setActionableCitations((data.actionablesWithCitations || []).map((x) => x.citation!).filter(Boolean) as CitationInfo[]);
+      setLlmContent(data.llmContent ?? null);
     } finally {
       setLoading(false);
     }
@@ -30,11 +51,7 @@ function DocPanel({ doc }: { doc: DocKey }) {
       <h2 className="text-xl font-semibold mb-2">{doc === "scheduling" ? "Scheduling Order" : "Discovery"}</h2>
       <div className="grid md:grid-cols-2 gap-4">
         <div className="min-h-[420px]">
-          <CopilotChat
-            className="h-[420px]"
-            instructions={`You are a legal assistant for the ${doc} document. Use the app's /api/prompt-rag/${doc}/chat endpoint for questions about the document.`}
-            labels={{ title: "Chat", initial: "Ask a question about this document" }}
-          />
+          <DocChat doc={doc} />
         </div>
         <div>
           <button
@@ -44,17 +61,46 @@ function DocPanel({ doc }: { doc: DocKey }) {
           >
             {loading ? "Finding…" : "Find actionable items"}
           </button>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">
             {(actionables || []).map((a, i) => (
-              <li key={i} className="text-sm p-2 rounded bg-neutral-50 border">
-                <span className="font-medium uppercase mr-2 text-neutral-700">{a.type}</span>
-                {a.description}
-                {a.date ? <span className="ml-2 text-neutral-500">({a.date})</span> : null}
-                {a.citation ? <span className="ml-2 text-neutral-500">p. {a.citation.page}</span> : null}
+              <li key={i} className="p-3 rounded-xl bg-white shadow border flex flex-col gap-1">
+                <div className="text-xs uppercase tracking-wide text-neutral-500">{a.type}</div>
+                <div className="text-sm text-neutral-900">{a.description}</div>
+                <div className="text-xs text-neutral-500 flex items-center gap-2">
+                  {a.date && <span>Due: {a.date}</span>}
+                  {a.citation && a.citation.url && (
+                    <a className="text-indigo-600 underline" href={a.citation.url} target="_blank" rel="noreferrer">
+                      View PDF p. {a.citation.page}
+                    </a>
+                  )}
+                </div>
               </li>
             ))}
+            {(!actionables || actionables.length === 0) && (
+              <li className="text-sm text-neutral-500">No actionables found.</li>
+            )}
           </ul>
+          {llmContent && (!actionables || actionables.length === 0) && (
+            <details className="mt-3 text-xs">
+              <summary className="cursor-pointer text-neutral-600">Show model raw response</summary>
+              <pre className="whitespace-pre-wrap bg-neutral-50 border p-2 rounded mt-2 max-h-64 overflow-auto">{llmContent}</pre>
+            </details>
+          )}
+          {actionableCitations && actionableCitations.length > 0 && (
+            <div className="mt-3 text-sm">
+              View in PDF: {actionableCitations.slice(0, 3).map((c, i) => (
+                <a key={i} className="text-indigo-600 underline mr-3" href={c.url} target="_blank" rel="noreferrer">p. {c.page}</a>
+              ))}
+            </div>
+          )}
         </div>
+      </div>
+      <div className="mt-4">
+        <iframe
+          title="PDF Viewer"
+          src={`${process.env.NEXT_PUBLIC_PDF_BASE_URL || ''}${doc === 'scheduling' ? '/sample-docs/Sample Scheduling Order.pdf' : '/sample-docs/sample-discovery.pdf'}#page=1&view=FitH`}
+          className="w-full h-[420px] border rounded"
+        />
       </div>
     </div>
   );
