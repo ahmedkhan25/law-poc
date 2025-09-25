@@ -358,4 +358,4 @@ flowchart TB
 
 ---
 
-If you want, I can spin up the MDX skeleton (routes + Mermaid component) and drop in the diagrams and demo page structure so you can paste directly into your repo.
+ 

@@ -5,9 +5,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET(
   _req: NextRequest,
-  ctx: { params: { doc: string } }
+  ctx: { params: Promise<{ doc: string }> }
 ) {
-  const docKey = ctx.params.doc === "scheduling" ? "scheduling" : "discovery";
+  const { doc } = await ctx.params;
+  const docKey = doc === "scheduling" ? "scheduling" : "discovery";
   const toc: TocItem[] = await loadProvidedTOC(docKey);
   return Response.json({ toc });
 }

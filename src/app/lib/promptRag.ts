@@ -1,12 +1,5 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import DOMMatrixPolyfill from "@thednp/dommatrix";
-// Attach DOMMatrix polyfill on Node if missing
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-if (!(globalThis as any).DOMMatrix) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (globalThis as any).DOMMatrix = DOMMatrixPolyfill as any;
-}
 
 export type TocItem = {
   id: string;
@@ -22,44 +15,59 @@ export type ActionableItem = {
   citation: { page: number; excerpt: string };
 };
 
-// Minimal types for pdfjs-dist usage in Node
-type PdfjsGetDocument = (options: { data: Uint8Array | Buffer }) => {
-  promise: Promise<PdfDocument>;
-};
-
-type PdfDocument = {
-  numPages: number;
-  getPage: (pageNumber: number) => Promise<PdfPage>;
-  destroy?: () => void;
-};
-
-type PdfPage = {
-  getTextContent: () => Promise<TextContent>;
-};
-
-type TextContent = {
-  items: Array<{ str: string }>;
-};
-
 export async function extractPdfText(pdfPath: string): Promise<string> {
   const data = await fs.readFile(pdfPath);
-  const pdfjsModule = (await import("pdfjs-dist")) as unknown as {
-    getDocument?: PdfjsGetDocument;
-    default?: { getDocument?: PdfjsGetDocument };
+  type Pdf2JsonTextRun = { T?: string };
+  type Pdf2JsonText = { R?: Pdf2JsonTextRun[] };
+  type Pdf2JsonPage = { Texts?: Pdf2JsonText[] };
+  type Pdf2JsonData = { Pages?: Pdf2JsonPage[] };
+  type Pdf2JsonParser = {
+    on: (
+      evt: "pdfParser_dataError" | "pdfParser_dataReady",
+      cb: (arg: unknown) => void
+    ) => void;
+    parseBuffer: (buf: Buffer | Uint8Array) => void;
   };
-  const getDocumentFn: PdfjsGetDocument =
-    pdfjsModule.default?.getDocument ?? pdfjsModule.getDocument!;
-  const loadingTask = getDocumentFn({ data });
-  const doc: PdfDocument = await loadingTask.promise;
-  let out = "";
-  for (let p = 1; p <= doc.numPages; p++) {
-    const page: PdfPage = await doc.getPage(p);
-    const content: TextContent = await page.getTextContent();
-    const text = content.items.map((it) => it.str).join(" ");
-    out += `\n\nPage ${p}\n${text}`;
-  }
-  if (typeof doc.destroy === "function") doc.destroy();
-  return out.trim();
+  const { default: PDFParser } = (await import("pdf2json")) as unknown as {
+    default: new () => Pdf2JsonParser;
+  };
+  return await new Promise<string>((resolve, reject) => {
+    try {
+      const parser: Pdf2JsonParser = new PDFParser();
+      parser.on("pdfParser_dataError", (err: unknown) => {
+        const message = typeof err === "object" && err && "parserError" in err ? (err as { parserError?: unknown }).parserError : err;
+        reject(message);
+      });
+      parser.on("pdfParser_dataReady", (pdfData: unknown) => {
+        try {
+          const pages: string[] = [];
+          const typed = pdfData as Pdf2JsonData;
+          const rawPages = Array.isArray(typed?.Pages) ? typed.Pages : [];
+          for (let i = 0; i < rawPages.length; i++) {
+            const page = rawPages[i];
+            const texts = Array.isArray(page?.Texts) ? page.Texts : [];
+            const lines: string[] = [];
+            for (const t of texts) {
+              const runs = Array.isArray(t?.R) ? t.R : [];
+              const combined = runs
+                .map((r) => (r?.T ? decodeURIComponent(r.T) : ""))
+                .filter(Boolean)
+                .join("");
+              if (combined) lines.push(combined);
+            }
+            const pageText = lines.join("\n");
+            pages.push(`Page ${i + 1}\n${pageText}`);
+          }
+          resolve(pages.join("\n\n"));
+        } catch (e) {
+          reject(e);
+        }
+      });
+      parser.parseBuffer(data);
+    } catch (e) {
+      reject(e);
+    }
+  });
 }
 
 export async function generatePromptToc(text: string): Promise<TocItem[]> {

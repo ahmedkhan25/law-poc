@@ -6,6 +6,8 @@ import Link from "next/link";
 // Based on the provided HTML mock, adapted to React + Tailwind.
 // Each step links to an existing subsystem slug.
 
+type StyleWithVar = React.CSSProperties & { [key: string]: string | number | undefined };
+
 export default function LegalDocPipelineDiagram() {
   const steps: { n: number; title: string; desc: string; href: string }[] = [
     { n: 1, title: "Ingestion", desc: "Multi-format upload, OCR, metadata", href: "/subsystems/ingestion-ocr" },
@@ -52,9 +54,8 @@ export default function LegalDocPipelineDiagram() {
                 style={{
                   background: "linear-gradient(135deg,#ff9a56,#ff6b9d)",
                   // staggered delay per item
-                  // @ts-ignore - CSS var for animation delay
-                  ['--d' as any]: `${i * 0.35}s`,
-                }}
+                  ["--d"]: `${i * 0.35}s`,
+                } as StyleWithVar}
               >
                 {t}
               </div>
@@ -93,9 +94,8 @@ export default function LegalDocPipelineDiagram() {
                 className="select-none animate-[float_3s_ease-in-out_infinite_reverse] [animation-delay:var(--d)] rounded-md px-3 py-2 text-white text-center font-semibold shadow-md"
                 style={{
                   background: "linear-gradient(135deg,#43e97b,#38f9d7)",
-                  // @ts-ignore
-                  ['--d' as any]: `${i * 0.35}s`,
-                }}
+                  ["--d"]: `${i * 0.35}s`,
+                } as StyleWithVar}
               >
                 {t}
               </div>
