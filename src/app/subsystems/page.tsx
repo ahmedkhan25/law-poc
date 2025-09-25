@@ -1,18 +1,14 @@
 import Link from "next/link";
 
 const subsystems = [
-  { slug: "individual-app-console", name: "Individual App/Console" },
-  { slug: "app-chatbot", name: "Closed LLM Chatbot" },
-  { slug: "data-integration", name: "Data Integration" },
-  { slug: "smart-data-metadata", name: "Smarter Metadata" },
-  { slug: "streaming", name: "Streaming & Sensors" },
-  { slug: "apis", name: "APIs & Access" },
-  { slug: "semantic-models", name: "Semantic Models" },
-  { slug: "risk-scenarios", name: "Risk Scenarios" },
-  { slug: "decision-support", name: "Decision Support" },
-  { slug: "governance", name: "Governance & Security" },
-  { slug: "climate-frameworks", name: "Climate Frameworks" },
-  { slug: "impact-measurement", name: "Impact Measurement" },
+  { slug: "ingestion-ocr", name: "Ingestion & OCR" },
+  { slug: "classification-metadata", name: "Classification & Metadata" },
+  { slug: "embeddings-vector-store", name: "Chunking, Embeddings & Vector Store" },
+  { slug: "rag", name: "Retrieval & Prompt Orchestration (RAG)" },
+  { slug: "deadline-extraction", name: "Deadline & Obligation Extraction" },
+  { slug: "trust-hitl", name: "Trust, Confidence & Human-in-the-Loop" },
+  { slug: "compliance-audit", name: "Compliance, Security & Audit" },
+  { slug: "ops-cost-scalability", name: "Ops, Cost & Scalability" },
 ];
 
 export default function SubsystemsIndex() {
