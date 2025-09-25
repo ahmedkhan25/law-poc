@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteHeaderClient from "./components/SiteHeaderClient";
+import CopilotProvider from "./components/CopilotProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,9 +30,11 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-[var(--foreground)]`}
       >
         <SiteHeaderClient />
-        <div className="mx-auto max-w-screen-2xl">
-          {children}
-        </div>
+        <CopilotProvider>
+          <div className="mx-auto max-w-screen-2xl">
+            {children}
+          </div>
+        </CopilotProvider>
       </body>
     </html>
   );

@@ -1,0 +1,35 @@
+[
+    {
+      "heading": "Introduction",
+      "pages": [1]
+    },
+    {
+      "heading": "Timetable for Discovery and Motion Practice",
+      "pages": [1, 2]
+    },
+    {
+      "heading": "Expert Discovery",
+      "pages": [2]
+    },
+    {
+      "heading": "Dispositive Motions",
+      "pages": [2]
+    },
+    {
+      "heading": "Trial by Magistrate Judge",
+      "pages": [2]
+    },
+    {
+      "heading": "Additional Procedural Instructions",
+      "pages": [2, 3],
+      "subsections": [
+        { "heading": "In-Person or Remote Hearings", "pages": [2] },
+        { "heading": "Extension of Deadlines", "pages": [3] },
+        { "heading": "Motions to Compel or Prevent Discovery", "pages": [3] },
+        { "heading": "Status Conferences", "pages": [3] },
+        { "heading": "Early Resolution of Issues", "pages": [3] },
+        { "heading": "Final Pretrial Conference", "pages": [3] }
+      ]
+    }
+  ]
+  
